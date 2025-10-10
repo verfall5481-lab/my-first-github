@@ -1,0 +1,4460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>병원 물품 관리 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            margin: 0;
+            background: white;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            padding: 1rem 1.5rem;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .form-section h2 {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem !important;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.7rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.85rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.5rem;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .search-section {
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .low-stock {
+            background: #fff3cd !important;
+            color: #856404;
+        }
+
+        .out-of-stock {
+            background: #f8d7da !important;
+            color: #721c24;
+        }
+
+        .stock-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .stock-normal {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stock-low {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .stock-out {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        /* 알림 시스템 스타일 */
+        .notification-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 500px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification-panel.show {
+            transform: translateX(0);
+        }
+
+        .notification-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .notification-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .notification-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-content {
+            padding: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .notification-warning {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+
+        .notification-danger {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .notification-info {
+            background: #d1ecf1;
+            border-color: #17a2b8;
+            color: #0c5460;
+        }
+
+        .notification-item h4 {
+            margin: 0 0 0.25rem 0;
+            font-size: 0.9rem;
+        }
+
+        .notification-item p {
+            margin: 0;
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        .notification-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .notification-badge.hidden {
+            display: none;
+        }
+
+        /* 재고 부족 모달 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 15px;
+            padding: 0;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-content {
+            padding: 1.5rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .low-stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: #fff3cd;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #ffc107;
+            transition: transform 0.2s ease;
+        }
+
+        .low-stock-item:hover {
+            transform: translateX(5px);
+        }
+
+        .low-stock-info h3 {
+            margin: 0 0 0.5rem 0;
+            color: #856404;
+        }
+
+        .low-stock-info p {
+            margin: 0;
+            color: #856404;
+            opacity: 0.8;
+        }
+
+        .low-stock-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            border-radius: 5px;
+        }
+
+        .notification-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1002;
+        }
+
+        .notification-toggle:hover {
+            background: #5a6fd8;
+            transform: scale(1.1);
+        }
+
+        .notification-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 90px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1002;
+        }
+
+        .sound-toggle:hover {
+            background: #218838;
+            transform: scale(1.1);
+        }
+
+        .sound-toggle.disabled {
+            background: #6c757d;
+        }
+
+        .sound-toggle.disabled:hover {
+            background: #5a6268;
+        }
+
+        /* 사용기한 관련 스타일 */
+        .expiry-warning {
+            background: #fff3cd !important;
+            color: #856404;
+        }
+
+        .expiry-danger {
+            background: #f8d7da !important;
+            color: #721c24;
+        }
+
+        .expiry-normal {
+            background: #d4edda !important;
+            color: #155724;
+        }
+
+        .expiry-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .expiry-badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .expiry-badge.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .expiry-badge.normal {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .expiry-badge.none {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        /* 탭 네비게이션 스타일 */
+        .tab-navigation {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            padding: 0 2rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 홈페이지 스타일 */
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .welcome-section h2 {
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .dashboard-card h3 {
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .dashboard-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .card-stats {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .card-stats .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .card-stats .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .quick-actions {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-actions h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* 인라인 편집 스타일 */
+        .inline-edit {
+            display: inline-block;
+            width: 100%;
+            padding: 0.25rem;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .inline-edit:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+        }
+
+        .inline-actions {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .inline-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .inline-btn.save {
+            background: #28a745;
+            color: white;
+        }
+
+        .inline-btn.cancel {
+            background: #6c757d;
+            color: white;
+        }
+
+        .inline-btn.edit {
+            background: #667eea;
+            color: white;
+        }
+
+        .inline-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .stock-adjustment {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stock-input {
+            width: 60px;
+            padding: 0.25rem;
+            border: 1px solid #e9ecef;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .quick-add-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .quick-add-section.show {
+            display: block;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .settings-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-card h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .settings-card p {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .stock-display, .description-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .description-edit {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .inline-btn.delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .inline-btn.delete:hover {
+            background: #c82333;
+        }
+
+        .product-name-clickable {
+            cursor: pointer;
+            color: #667eea;
+            text-decoration: underline;
+            transition: color 0.3s ease;
+        }
+
+        .product-name-clickable:hover {
+            color: #5a6fd8;
+            font-weight: 600;
+        }
+
+        /* 엑셀 형태 스타일 */
+        .excel-actions-bar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .edit-info {
+            color: #667eea;
+            font-size: 0.9rem;
+            margin-left: auto;
+        }
+
+        .editable-cell {
+            cursor: cell;
+            transition: background 0.2s ease;
+            position: relative;
+        }
+
+        .editable-cell:hover {
+            background: #f0f4ff;
+        }
+
+        .editable-cell.editing {
+            background: #e0ebff;
+            padding: 0;
+        }
+
+        .editable-cell input,
+        .editable-cell select {
+            width: 100%;
+            height: 100%;
+            border: 2px solid #667eea;
+            padding: 0.5rem;
+            font-size: inherit;
+            font-family: inherit;
+        }
+
+        .editable-cell input:focus,
+        .editable-cell select:focus {
+            outline: none;
+        }
+
+        table tr:hover {
+            background: #f8f9fa;
+        }
+
+        table tr.editing {
+            background: #e0ebff;
+        }
+
+        .total-row {
+            background: #f8f9fa !important;
+            border-top: 3px solid #2c7a7b !important;
+            font-weight: 700;
+        }
+
+        .total-row td {
+            padding: 1rem !important;
+            font-size: 1.05rem;
+        }
+
+        /* 메신저 스타일 */
+        .messenger-container {
+            display: flex;
+            height: calc(100vh - 100px);
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .messenger-sidebar {
+            width: 300px;
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messenger-header {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .messenger-header h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        .online-users {
+            font-size: 0.85rem;
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .user-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f3f5;
+            transition: background 0.2s ease;
+        }
+
+        .user-item:hover {
+            background: #f8f9fa;
+        }
+
+        .user-item.active {
+            background: #e7f5ff;
+            border-left: 3px solid #5865f2;
+        }
+
+        .user-item-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .user-item-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .online-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #28a745;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .user-item-info {
+            flex: 1;
+        }
+
+        .user-item-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .user-item-status {
+            font-size: 0.8rem;
+            color: #868e96;
+        }
+
+        .messenger-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            background: white;
+        }
+
+        .chat-user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background: #f8f9fa;
+        }
+
+        .no-chat-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #adb5bd;
+        }
+
+        .message-item {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .message-item.me {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .message-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .message-content {
+            max-width: 60%;
+        }
+
+        .message-bubble {
+            background: white;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-item.me .message-bubble {
+            background: #5865f2;
+            color: white;
+        }
+
+        .message-image {
+            max-width: 300px;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            cursor: pointer;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #868e96;
+            margin-top: 0.3rem;
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid #e9ecef;
+            background: white;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .attach-btn {
+            background: #f1f3f5;
+            border: none;
+            padding: 0.6rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: background 0.2s ease;
+        }
+
+        .attach-btn:hover {
+            background: #e9ecef;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        #messageInput:focus {
+            outline: none;
+            border-color: #5865f2;
+        }
+
+        .send-btn {
+            background: #5865f2;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s ease;
+        }
+
+        .send-btn:hover {
+            background: #4752c4;
+        }
+
+        .message-badge {
+            background: #dc3545;
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            margin-left: auto;
+            font-weight: 600;
+        }
+
+        .message-badge.hidden {
+            display: none;
+        }
+
+
+        /* 로그인 화면 스타일 */
+        .login-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            animation: loginSlideIn 0.5s ease;
+        }
+
+        @keyframes loginSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .login-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .login-form .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .login-form .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .login-form .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-options {
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .login-footer {
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+            display: block;
+            width: 100%;
+        }
+
+        .link-btn:hover {
+            color: #5a6fd8;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .header-info {
+            flex: 1;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        /* 에러 메시지 스타일 */
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #dc3545;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #28a745;
+        }
+
+        /* 세션 타임아웃 알림 */
+        .session-warning {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #fff3cd;
+            color: #856404;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .session-warning.show {
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* 사이드바 스타일 */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-item.logout-btn {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-item.logout-btn:hover {
+            background: rgba(255, 100, 100, 0.2);
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-avatar-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .profile-info h3 {
+            margin: 0 0 0.25rem 0;
+            font-size: 1.1rem;
+        }
+
+        .profile-info p {
+            margin: 0;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 150px);
+        }
+
+        .nav-item {
+            width: 100%;
+            background: none;
+            border: none;
+            color: white;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-right: 3px solid white;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-text {
+            font-weight: 500;
+        }
+
+        .nav-item.logout-nav {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .nav-item.logout-nav:hover {
+            background: rgba(255, 100, 100, 0.2);
+        }
+
+        /* 메인 콘텐츠 영역 */
+        .main-content-area {
+            margin-left: 280px;
+            min-height: 100vh;
+            width: calc(100% - 280px);
+        }
+
+        /* 프로필 관련 스타일 */
+        .profile-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .profile-header h2 {
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-card h3 {
+            margin-bottom: 1.5rem;
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .profile-form, .security-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .account-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* 모바일 반응형 */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content-area {
+                margin-left: 0;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .user-info {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            table {
+                min-width: 600px;
+            }
+
+            .notification-panel {
+                width: 90%;
+                right: 5%;
+                left: 5%;
+            }
+
+            .modal {
+                width: 95%;
+                margin: 1rem;
+            }
+
+            .notification-toggle {
+                bottom: 80px;
+                right: 20px;
+            }
+
+            .sound-toggle {
+                bottom: 80px;
+                right: 90px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 로그인 화면 -->
+    <div id="login-screen" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🏥 병원 물품 관리 시스템</h1>
+                <p>로그인하여 시스템에 접근하세요</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label for="username">사용자명</label>
+                    <input type="text" id="username" required placeholder="사용자명을 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">비밀번호</label>
+                    <input type="password" id="password" required placeholder="비밀번호를 입력하세요">
+                </div>
+                
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="rememberMe">
+                        <span>로그인 상태 유지</span>
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary login-btn">로그인</button>
+                
+                <div class="login-footer">
+                    <button type="button" class="link-btn" onclick="showRegisterForm()">계정이 없으신가요? 회원가입</button>
+                    <button type="button" class="link-btn" onclick="showForgotPassword()">비밀번호를 잊으셨나요?</button>
+                    <button type="button" class="link-btn" style="color: #dc3545;" onclick="resetSystem()">⚠️ 시스템 초기화</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 회원가입 화면 -->
+    <div id="register-screen" class="login-container" style="display: none;">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>📝 회원가입</h1>
+                <p>새 계정을 만들어 시스템을 이용하세요</p>
+            </div>
+            
+            <form id="registerForm" class="login-form">
+                <div class="form-group">
+                    <label for="regUsername">사용자명</label>
+                    <input type="text" id="regUsername" required placeholder="사용자명을 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regEmail">이메일</label>
+                    <input type="email" id="regEmail" required placeholder="이메일을 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regPassword">비밀번호</label>
+                    <input type="password" id="regPassword" required placeholder="비밀번호를 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regPasswordConfirm">비밀번호 확인</label>
+                    <input type="password" id="regPasswordConfirm" required placeholder="비밀번호를 다시 입력하세요">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regCompany">회사명 (선택)</label>
+                    <input type="text" id="regCompany" placeholder="회사명을 입력하세요">
+                </div>
+                
+                <button type="submit" class="btn btn-primary login-btn">회원가입</button>
+                
+                <div class="login-footer">
+                    <button type="button" class="link-btn" onclick="showLoginForm()">이미 계정이 있으신가요? 로그인</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 비밀번호 찾기 화면 -->
+    <div id="forgot-screen" class="login-container" style="display: none;">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🔑 비밀번호 찾기</h1>
+                <p>이메일로 비밀번호 재설정 링크를 받으세요</p>
+            </div>
+            
+            <form id="forgotForm" class="login-form">
+                <div class="form-group">
+                    <label for="forgotEmail">이메일</label>
+                    <input type="email" id="forgotEmail" required placeholder="가입한 이메일을 입력하세요">
+                </div>
+                
+                <button type="submit" class="btn btn-primary login-btn">재설정 링크 보내기</button>
+                
+                <div class="login-footer">
+                    <button type="button" class="link-btn" onclick="showLoginForm()">로그인 화면으로 돌아가기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 메인 애플리케이션 (로그인 후 표시) -->
+    <div id="main-app" class="container" style="display: none;">
+        <div class="header">
+            <div class="header-content">
+                <div class="header-info">
+                    <h1>🏥 병원 물품 관리 시스템</h1>
+                    <p>효율적인 의료 물품 관리로 안전한 병원 운영을 지원합니다</p>
+                </div>
+                <div class="user-menu">
+                    <div class="user-info">
+                        <span id="currentUser">사용자</span>
+                        <button class="btn btn-sm" onclick="logout()">로그아웃</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 사이드바 네비게이션 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="user-profile">
+                    <div class="profile-avatar" id="profileAvatarContainer">
+                        <div class="profile-avatar-placeholder">
+                            <span id="profileInitial">U</span>
+                        </div>
+                    </div>
+                    <div class="profile-info">
+                        <h3 id="profileName">사용자</h3>
+                        <p id="profileEmail">user@example.com</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="showTab('profile')">
+                    <span class="nav-icon">👤</span>
+                    <span class="nav-text">프로필</span>
+                </button>
+                <button class="nav-item" onclick="showTab('home')">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">홈</span>
+                </button>
+                <button class="nav-item" onclick="showTab('inventory')">
+                    <span class="nav-icon">💊</span>
+                    <span class="nav-text">물품관리</span>
+                </button>
+                <button class="nav-item" onclick="showTab('sales')">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">사용내역</span>
+                </button>
+                <button class="nav-item" onclick="showTab('customers')">
+                    <span class="nav-icon">👨‍⚕️</span>
+                    <span class="nav-text">담당자관리</span>
+                </button>
+                <button class="nav-item" onclick="showTab('messenger')">
+                    <span class="nav-icon">💬</span>
+                    <span class="nav-text">메신저</span>
+                    <span class="message-badge hidden" id="messageBadge">0</span>
+                </button>
+                <button class="nav-item" onclick="showTab('settings')">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">설정</span>
+                </button>
+                
+                <button class="nav-item logout-btn" onclick="logout()">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">로그아웃</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <div class="main-content-area">
+
+        <!-- 프로필 탭 -->
+        <div id="profile-tab" class="tab-content active">
+            <div class="main-content">
+                <div class="profile-header">
+                    <h2>👤 내 프로필</h2>
+                    <p>계정 정보를 관리하고 프로필을 설정하세요</p>
+                </div>
+                
+                <div class="profile-grid">
+                    <div class="profile-card">
+                        <h3>📋 기본 정보</h3>
+                        <div class="profile-form">
+                            <div class="form-group" style="text-align: center; margin-bottom: 1.5rem;">
+                                <div class="profile-avatar" style="width: 120px; height: 120px; margin: 0 auto 1rem; font-size: 3rem;">
+                                    <div class="profile-avatar-placeholder" id="profileAvatarLarge">
+                                        <span id="profileInitialLarge">U</span>
+                                    </div>
+                                </div>
+                                <input type="file" id="profileImageUpload" accept="image/*" style="display: none;" onchange="handleProfileImageUpload(event)">
+                                <button type="button" class="btn btn-sm" onclick="document.getElementById('profileImageUpload').click()">이미지 변경</button>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editName">이름</label>
+                                    <input type="text" id="editName" value="">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editEmail">이메일</label>
+                                    <input type="email" id="editEmail" value="">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="editCompany">회사명</label>
+                                    <input type="text" id="editCompany" value="">
+                                </div>
+                                <div class="form-group">
+                                    <label for="editPhone">전화번호</label>
+                                    <input type="tel" id="editPhone" value="">
+                                </div>
+                            </div>
+                            <button class="btn btn-success" onclick="updateProfile()">프로필 업데이트</button>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-card">
+                        <h3>🔐 보안 설정</h3>
+                        <div class="security-form">
+                            <div class="form-group">
+                                <label for="currentPassword">현재 비밀번호</label>
+                                <input type="password" id="currentPassword" placeholder="현재 비밀번호">
+                            </div>
+                            <div class="form-group">
+                                <label for="newPassword">새 비밀번호</label>
+                                <input type="password" id="newPassword" placeholder="새 비밀번호">
+                            </div>
+                            <div class="form-group">
+                                <label for="confirmPassword">비밀번호 확인</label>
+                                <input type="password" id="confirmPassword" placeholder="비밀번호 확인">
+                            </div>
+                            <button class="btn btn-warning" onclick="changePassword()">비밀번호 변경</button>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-card">
+                        <h3>📊 계정 통계</h3>
+                        <div class="account-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">가입일</span>
+                                <span class="stat-value" id="joinDate">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">마지막 로그인</span>
+                                <span class="stat-value" id="lastLogin">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">관리 중인 상품</span>
+                                <span class="stat-value" id="managedProducts">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">총 알림 수</span>
+                                <span class="stat-value" id="totalNotifications">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 홈 탭 -->
+        <div id="home-tab" class="tab-content">
+            <div class="main-content">
+                <div class="welcome-section">
+                    <h2>🏥 대시보드</h2>
+                    <p>병원 물품 현황을 한눈에 확인하세요</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-card" onclick="showTab('inventory')">
+                        <div class="card-icon">📦</div>
+                        <h3>재고관리</h3>
+                        <p>상품 재고를 효율적으로 관리하고 사용기한을 추적하세요</p>
+                        <div class="card-stats">
+                            <span class="stat-number" id="homeTotalProducts">0</span>
+                            <span class="stat-label">총 상품</span>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="showTab('sales')">
+                        <div class="card-icon">💰</div>
+                        <h3>매출관리</h3>
+                        <p>매출 데이터를 분석하고 비즈니스 성과를 파악하세요</p>
+                        <div class="card-stats">
+                            <span class="stat-number">₩0</span>
+                            <span class="stat-label">총 매출</span>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="showTab('customers')">
+                        <div class="card-icon">👥</div>
+                        <h3>고객관리</h3>
+                        <p>고객 정보를 체계적으로 관리하고 관계를 강화하세요</p>
+                        <div class="card-stats">
+                            <span class="stat-number">0</span>
+                            <span class="stat-label">총 고객</span>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card" onclick="showTab('settings')">
+                        <div class="card-icon">⚙️</div>
+                        <h3>시스템 설정</h3>
+                        <p>시스템 설정을 관리하고 알림을 구성하세요</p>
+                        <div class="card-stats">
+                            <span class="stat-number">-</span>
+                            <span class="stat-label">설정</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <h3>빠른 액션</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-success" onclick="showTab('inventory'); addQuickProduct();">새 상품 추가</button>
+                        <button class="btn" onclick="showTab('inventory'); showLowStockModal();">재고 부족 확인</button>
+                        <button class="btn btn-warning" onclick="showTab('inventory'); showNotificationSettings();">알림 설정</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 재고관리 탭 -->
+        <div id="inventory-tab" class="tab-content">
+            <div class="main-content">
+            <!-- 빠른 상품 추가 섹션 -->
+            <div class="quick-add-section" id="quickAddSection">
+                <h3>💊 빠른 물품 추가</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quickProductName">물품명</label>
+                        <input type="text" id="quickProductName" placeholder="물품명 입력">
+                    </div>
+                    <div class="form-group">
+                        <label for="quickProductPrice">단가 (원)</label>
+                        <input type="number" id="quickProductPrice" placeholder="단가 입력">
+                    </div>
+                    <div class="form-group">
+                        <label for="quickProductStock">재고량</label>
+                        <input type="number" id="quickProductStock" placeholder="재고 수량">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quickProductCategory">분류</label>
+                        <select id="quickProductCategory">
+                            <option value="의약품">의약품</option>
+                            <option value="의료소모품">의료소모품</option>
+                            <option value="주사기/바늘">주사기/바늘</option>
+                            <option value="검사용품">검사용품</option>
+                            <option value="소독/위생용품">소독/위생용품</option>
+                            <option value="기타">기타</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quickStockDate">입고일</label>
+                        <input type="date" id="quickStockDate" value="">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quickExpiryDays">사용기한 (일)</label>
+                        <input type="number" id="quickExpiryDays" min="0" placeholder="0 (사용기한 없음)">
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="addQuickProduct()">물품 추가</button>
+                    <button class="btn btn-warning" onclick="hideQuickAdd()">취소</button>
+                </div>
+            </div>
+
+            <!-- 통계 섹션 -->
+            <div class="stats" id="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProducts">0</div>
+                    <div class="stat-label">총 상품 수</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalValue">₩0</div>
+                    <div class="stat-label">총 재고 가치</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="lowStockCount">0</div>
+                    <div class="stat-label">재고 부족 상품</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="outOfStockCount">0</div>
+                    <div class="stat-label">품절 상품</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="expiredCount">0</div>
+                    <div class="stat-label">만료 상품</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="expiringSoonCount">0</div>
+                    <div class="stat-label">사용기한 임박</div>
+                </div>
+            </div>
+
+            <!-- 알림 섹션 -->
+            <div id="alerts"></div>
+
+            <!-- 상품 추가/수정 폼 -->
+            <div class="form-section">
+                <h2 style="margin-bottom: 1rem; color: #333;">💊 물품 정보 입력</h2>
+                <form id="productForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productName">물품명 *</label>
+                            <input type="text" id="productName" required placeholder="예: 아세트아미노펜 500mg">
+                        </div>
+                        <div class="form-group">
+                            <label for="productCode">물품 코드 *</label>
+                            <input type="text" id="productCode" required placeholder="예: MED-0001">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productCategory">분류</label>
+                            <select id="productCategory">
+                                <option value="의약품">의약품</option>
+                                <option value="의료소모품">의료소모품</option>
+                                <option value="주사기/바늘">주사기/바늘</option>
+                                <option value="검사용품">검사용품</option>
+                                <option value="소독/위생용품">소독/위생용품</option>
+                                <option value="기타">기타</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="productPrice">단가 (원) *</label>
+                            <input type="number" id="productPrice" min="0" step="10" required placeholder="예: 150">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productStock">재고량 *</label>
+                            <input type="number" id="productStock" min="0" required placeholder="예: 500">
+                        </div>
+                        <div class="form-group">
+                            <label for="minStock">최소 재고량</label>
+                            <input type="number" id="minStock" min="0" value="10" placeholder="예: 10">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productDescription">설명</label>
+                            <input type="text" id="productDescription" placeholder="예: 해열진통제">
+                        </div>
+                        <div class="form-group">
+                            <label for="productUsageInfo">사용정보</label>
+                            <input type="text" id="productUsageInfo" placeholder="예: 1회 1정, 1일 3회">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="stockDate">입고일</label>
+                            <input type="date" id="stockDate" value="">
+                        </div>
+                        <div class="form-group">
+                            <label for="expiryDays">사용기한 (일)</label>
+                            <input type="number" id="expiryDays" min="0" placeholder="0 (사용기한 없음)">
+                            <small style="color: #666; font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                                입고일로부터 며칠 후 만료 (0 = 없음)
+                            </small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="expiryWarningDays">경고일 (일)</label>
+                            <input type="number" id="expiryWarningDays" min="0" placeholder="7">
+                            <small style="color: #666; font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                                만료 며칠 전부터 경고
+                            </small>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success" id="submitBtn">물품 추가</button>
+                    <button type="button" class="btn" id="updateBtn" style="display: none;">물품 수정</button>
+                    <button type="button" class="btn btn-warning" id="cancelBtn" style="display: none;">취소</button>
+                </form>
+            </div>
+
+            <!-- 엑셀 형태 액션 버튼 -->
+            <div class="excel-actions-bar">
+                <button class="btn btn-success" onclick="addNewProductRow()">+ 새 물품 추가</button>
+                <button class="btn btn-primary" onclick="saveAllChanges()">💾 저장</button>
+                <span class="edit-info">💡 셀을 더블클릭하여 직접 편집</span>
+            </div>
+
+            <!-- 검색 및 필터 -->
+            <div class="search-section">
+                <input type="text" id="searchInput" class="search-input" placeholder="물품명 또는 코드로 검색...">
+                <select id="categoryFilter" class="search-input">
+                    <option value="">전체 분류</option>
+                    <option value="의약품">의약품</option>
+                    <option value="의료소모품">의료소모품</option>
+                    <option value="주사기/바늘">주사기/바늘</option>
+                    <option value="검사용품">검사용품</option>
+                    <option value="소독/위생용품">소독/위생용품</option>
+                    <option value="기타">기타</option>
+                </select>
+                <select id="stockFilter" class="search-input">
+                    <option value="">모든 재고 상태</option>
+                    <option value="normal">정상</option>
+                    <option value="low">재고 부족</option>
+                    <option value="out">품절</option>
+                </select>
+                <select id="expiryFilter" class="search-input">
+                    <option value="">모든 사용기한</option>
+                    <option value="expired">만료됨</option>
+                    <option value="expiring_soon">임박 (7일 이내)</option>
+                    <option value="expiring_month">임박 (30일 이내)</option>
+                    <option value="valid">유효</option>
+                    <option value="none">사용기한 없음</option>
+                </select>
+                <button class="btn" onclick="clearFilters()">필터 초기화</button>
+                <button class="btn btn-warning" onclick="showNotificationSettings()" title="알림 설정">⚙️ 알림 설정</button>
+            </div>
+
+            <!-- 상품 목록 테이블 -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>물품명</th>
+                            <th>코드</th>
+                            <th>분류</th>
+                            <th>단가</th>
+                            <th>재고량</th>
+                            <th>입고일</th>
+                            <th>사용기한</th>
+                            <th>사용정보</th>
+                            <th>상태</th>
+                            <th>비고</th>
+                            <th>작업</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        <!-- 상품 데이터가 여기에 동적으로 추가됩니다 -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="3" style="text-align: right; font-weight: 700;">총 합계</td>
+                            <td id="totalPrice" style="font-weight: 700; color: #2c7a7b;">₩0</td>
+                            <td id="totalStock" style="font-weight: 700;">0</td>
+                            <td colspan="6"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- 매출관리 탭 -->
+        <div id="sales-tab" class="tab-content">
+            <div class="main-content">
+                <div class="welcome-section">
+                    <h2>💰 매출관리</h2>
+                    <p>매출 데이터를 분석하고 비즈니스 성과를 파악하세요</p>
+                </div>
+                <div style="text-align: center; padding: 4rem; color: #666;">
+                    <h3>🚧 개발 예정</h3>
+                    <p>매출관리 기능은 곧 출시될 예정입니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 메신저 탭 -->
+        <div id="messenger-tab" class="tab-content">
+            <div class="messenger-container">
+                <!-- 사용자 목록 -->
+                <div class="messenger-sidebar">
+                    <div class="messenger-header">
+                        <h3>💬 메신저</h3>
+                        <span class="online-users" id="onlineUsers">0명 접속</span>
+                    </div>
+                    <div class="user-list" id="userList">
+                        <!-- 사용자 목록이 여기에 표시됩니다 -->
+                    </div>
+                </div>
+                
+                <!-- 대화창 -->
+                <div class="messenger-main">
+                    <div class="chat-header" id="chatHeader">
+                        <div class="chat-user-info">
+                            <span>대화 상대를 선택하세요</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="no-chat-selected">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">💬</div>
+                            <h3>메시지를 시작하세요</h3>
+                            <p>왼쪽에서 대화 상대를 선택하세요</p>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-area" id="chatInputArea" style="display: none;">
+                        <input type="file" id="messageFileUpload" accept="image/*" style="display: none;" onchange="handleMessageFileUpload(event)">
+                        <button class="attach-btn" onclick="document.getElementById('messageFileUpload').click()" title="사진 첨부">
+                            📎
+                        </button>
+                        <input type="text" id="messageInput" placeholder="메시지를 입력하세요..." onkeypress="handleMessageKeypress(event)">
+                        <button class="send-btn" onclick="sendMessage()">전송</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 담당자관리 탭 -->
+        <div id="customers-tab" class="tab-content">
+            <div class="main-content">
+                <div class="welcome-section">
+                    <h2>👨‍⚕️ 담당자 관리</h2>
+                    <p>병원 담당자 정보 및 권한을 관리하세요</p>
+                </div>
+                <div style="text-align: center; padding: 4rem; color: #666;">
+                    <h3>🚧 개발 예정</h3>
+                    <p>담당자 관리 기능은 곧 출시될 예정입니다.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 설정 탭 -->
+        <div id="settings-tab" class="tab-content">
+            <div class="main-content">
+                <div class="welcome-section">
+                    <h2>⚙️ 시스템 설정</h2>
+                    <p>시스템 설정을 관리하고 알림을 구성하세요</p>
+                </div>
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>🔔 알림 설정</h3>
+                        <p>재고 및 사용기한 알림 설정을 관리하세요</p>
+                        <button class="btn" onclick="showNotificationSettings()">알림 설정 열기</button>
+                    </div>
+                    <div class="settings-card">
+                        <h3>📊 데이터 관리</h3>
+                        <p>물품 데이터를 백업하고 복원하세요</p>
+                        <div class="action-buttons">
+                            <button class="btn btn-warning" onclick="exportData()">일반 내보내기</button>
+                            <button class="btn btn-success" onclick="exportFHIRBundle()">FHIR 내보내기</button>
+                            <button class="btn" onclick="importData()">데이터 가져오기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </div>
+
+    <!-- 알림 배지 -->
+    <div class="notification-badge hidden" id="notificationBadge" onclick="toggleNotificationPanel()">!</div>
+
+    <!-- 알림 패널 -->
+    <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+            <h3>🔔 알림</h3>
+            <button class="notification-close" onclick="toggleNotificationPanel()">×</button>
+        </div>
+        <div class="notification-content" id="notificationContent">
+            <!-- 알림 내용이 여기에 동적으로 추가됩니다 -->
+        </div>
+    </div>
+
+    <!-- 재고 부족 모달 -->
+    <div class="modal-overlay" id="lowStockModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>⚠️ 재고 부족 상품</h2>
+                <button class="modal-close" onclick="closeLowStockModal()">×</button>
+            </div>
+            <div class="modal-content" id="lowStockContent">
+                <!-- 재고 부족 상품 목록이 여기에 표시됩니다 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림 설정 모달 -->
+    <div class="modal-overlay" id="notificationSettingsModal">
+        <div class="modal">
+            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h2>⚙️ 알림 설정</h2>
+                <button class="modal-close" onclick="closeNotificationSettings()">×</button>
+            </div>
+            <div class="modal-content">
+                <div class="form-section" style="margin-bottom: 1rem;">
+                    <h3 style="margin-bottom: 1rem; color: #333;">알림 임계값 설정</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="globalThreshold">전역 알림 임계값 (개)</label>
+                            <input type="number" id="globalThreshold" min="0" value="10">
+                            <small style="color: #666; font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                                재고가 이 수량 이하로 떨어지면 알림이 발송됩니다
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section" style="margin-bottom: 1rem;">
+                    <h3 style="margin-bottom: 1rem; color: #333;">알림 옵션</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="enableBrowserNotifications" checked>
+                            <span>브라우저 알림 허용</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="enableSoundNotifications" checked>
+                            <span>사운드 알림 허용</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="enableLowStockAlerts" checked>
+                            <span>재고 부족 알림</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="enableOutOfStockAlerts" checked>
+                            <span>품절 알림</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" id="enableExpiryAlerts" checked>
+                            <span>사용기한 알림</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 style="margin-bottom: 1rem; color: #333;">개별 상품 설정</h3>
+                    <div style="max-height: 300px; overflow-y: auto; border: 1px solid #e9ecef; border-radius: 8px; padding: 1rem;">
+                        <div id="individualThresholds">
+                            <!-- 개별 상품 설정이 여기에 동적으로 추가됩니다 -->
+                        </div>
+                    </div>
+                    <small style="color: #666; font-size: 0.8rem; margin-top: 0.5rem; display: block;">
+                        개별 상품의 임계값을 설정하면 전역 설정보다 우선 적용됩니다
+                    </small>
+                </div>
+
+                <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end;">
+                    <button class="btn btn-warning" onclick="closeNotificationSettings()">취소</button>
+                    <button class="btn btn-success" onclick="saveNotificationSettings()">설정 저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림 토글 버튼 -->
+    <button class="notification-toggle" onclick="toggleNotificationPanel()" title="알림 보기">🔔</button>
+
+    <!-- 사운드 토글 버튼 -->
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="알림음 켜기/끄기">🔊</button>
+
+    <script>
+        // UUID v4 생성 함수
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        // ISO 8601 날짜 형식 생성
+        function getISODateTime() {
+            return new Date().toISOString();
+        }
+
+        function getISODate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // 비밀번호 해시 함수 (SHA-256)
+        async function hash(pw) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // FHIR 데이터 검증 함수
+        function validateFHIRMedication(resource) {
+            const errors = [];
+            
+            if (!resource.resourceType) errors.push('resourceType is required');
+            if (!resource.id) errors.push('id (UUID) is required');
+            if (!resource.code || !resource.code.text) errors.push('code.text (medication name) is required');
+            if (resource.status && !['active', 'inactive', 'entered-in-error'].includes(resource.status)) {
+                errors.push('Invalid status value');
+            }
+            
+            return {
+                isValid: errors.length === 0,
+                errors: errors
+            };
+        }
+
+        // FHIR Medication 리소스 생성
+        function createFHIRMedication(product) {
+            return {
+                resourceType: "Medication",
+                id: product.fhirId || generateUUID(),
+                meta: {
+                    versionId: "1",
+                    lastUpdated: product.lastUpdated || getISODateTime()
+                },
+                code: {
+                    coding: [{
+                        system: "http://hospital.local/medication-codes",
+                        code: product.code,
+                        display: product.name
+                    }],
+                    text: product.name
+                },
+                status: product.stock === 0 ? "inactive" : "active",
+                form: {
+                    text: product.category
+                },
+                amount: {
+                    numerator: {
+                        value: product.stock,
+                        unit: "개"
+                    }
+                },
+                extension: [
+                    {
+                        url: "http://hospital.local/price",
+                        valueDecimal: product.price
+                    },
+                    {
+                        url: "http://hospital.local/minStock",
+                        valueDecimal: product.minStock
+                    },
+                    {
+                        url: "http://hospital.local/usageInfo",
+                        valueString: product.usageInfo || ""
+                    },
+                    {
+                        url: "http://hospital.local/stockDate",
+                        valueDate: product.stockDate || null
+                    },
+                    {
+                        url: "http://hospital.local/expiryDays",
+                        valueDecimal: product.expiryDays || 0
+                    }
+                ],
+                note: [{
+                    text: product.description || ""
+                }]
+            };
+        }
+
+        // FHIR 리소스를 내부 데이터로 변환
+        function parseFHIRMedication(fhirResource) {
+            const getExtensionValue = (url) => {
+                const ext = fhirResource.extension?.find(e => e.url === url);
+                return ext?.valueDecimal ?? ext?.valueString ?? ext?.valueDate ?? null;
+            };
+
+            return {
+                id: fhirResource.meta?.internalId || Date.now(),
+                fhirId: fhirResource.id,
+                name: fhirResource.code.text,
+                code: fhirResource.code.coding[0]?.code || '',
+                category: fhirResource.form?.text || '기타',
+                price: getExtensionValue("http://hospital.local/price") || 0,
+                stock: fhirResource.amount?.numerator?.value || 0,
+                minStock: getExtensionValue("http://hospital.local/minStock") || 5,
+                usageInfo: getExtensionValue("http://hospital.local/usageInfo") || '',
+                description: fhirResource.note?.[0]?.text || '',
+                stockDate: getExtensionValue("http://hospital.local/stockDate"),
+                expiryDays: getExtensionValue("http://hospital.local/expiryDays") || 0,
+                expiryWarningDays: 7,
+                lastUpdated: fhirResource.meta?.lastUpdated
+            };
+        }
+
+        // 재고관리 시스템 JavaScript
+        let products = JSON.parse(localStorage.getItem('inventoryProducts')) || [];
+        let editingProductId = null;
+        let notifications = JSON.parse(localStorage.getItem('inventoryNotifications')) || [];
+        let soundEnabled = localStorage.getItem('soundEnabled') === 'true';
+        let notificationPermission = false;
+        
+        // 메신저 시스템
+        let messages = JSON.parse(localStorage.getItem('hospitalMessages')) || [];
+        let selectedChatUser = null;
+        
+        // 로그인 시스템
+        let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let sessionTimeout = null;
+        
+        // 기본 관리자 계정 생성 (비동기 처리)
+        (async function initAdmin() {
+            if (users.length === 0) {
+                const hashedPassword = await hash('admin123');
+                users = [{
+                    id: 1,
+                    username: 'admin',
+                    email: 'admin@hospital.com',
+                    password: hashedPassword,
+                    name: '시스템 관리자',
+                    company: '병원 물품관리',
+                    phone: '',
+                    joinDate: new Date().toISOString(),
+                    lastLogin: null,
+                    isAdmin: true
+                }];
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+        })();
+        
+        // 알림 설정
+        let notificationSettings = JSON.parse(localStorage.getItem('notificationSettings')) || {
+            globalThreshold: 10,
+            enableBrowserNotifications: true,
+            enableSoundNotifications: true,
+            enableLowStockAlerts: true,
+            enableOutOfStockAlerts: true,
+            enableExpiryAlerts: true,
+            expiryWarningDays: 7,
+            individualThresholds: {}
+        };
+
+        // 브라우저 알림 권한 요청
+        if ('Notification' in window) {
+            Notification.requestPermission().then(function (permission) {
+                notificationPermission = permission === 'granted';
+            });
+        }
+
+        // 사운드 재생 함수
+        function playNotificationSound() {
+            if (!soundEnabled) return;
+            
+            try {
+                // 간단한 알림음 생성
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.frequency.setValueAtTime(600, audioContext.currentTime + 0.1);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log('사운드 재생 실패:', e);
+            }
+        }
+
+        // 브라우저 알림 표시
+        function showBrowserNotification(title, message, type) {
+            if (!notificationPermission) return;
+
+            const notification = new Notification(title, {
+                body: message,
+                icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23667eea"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>',
+                tag: type
+            });
+
+            notification.onclick = function() {
+                window.focus();
+                notification.close();
+            };
+
+            setTimeout(() => notification.close(), 5000);
+        }
+
+        // 알림 추가
+        function addNotification(message, type = 'info', product = null) {
+            const notification = {
+                id: Date.now(),
+                message: message,
+                type: type,
+                product: product,
+                timestamp: new Date(),
+                read: false
+            };
+
+            notifications.unshift(notification);
+            
+            // 최대 50개 알림만 유지
+            if (notifications.length > 50) {
+                notifications = notifications.slice(0, 50);
+            }
+
+            localStorage.setItem('inventoryNotifications', JSON.stringify(notifications));
+            
+            // 브라우저 알림 표시
+            const title = type === 'danger' ? '🚨 긴급 알림' : type === 'warning' ? '⚠️ 주의' : 'ℹ️ 정보';
+            showBrowserNotification(title, message, type);
+            
+            // 사운드 재생
+            playNotificationSound();
+            
+            updateNotificationDisplay();
+        }
+
+        // 알림 표시 업데이트
+        function updateNotificationDisplay() {
+            const notificationBadge = document.getElementById('notificationBadge');
+            const notificationContent = document.getElementById('notificationContent');
+            
+            const unreadCount = notifications.filter(n => !n.read).length;
+            
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+                notificationBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.classList.add('hidden');
+            }
+
+            // 알림 목록 표시
+            notificationContent.innerHTML = notifications.slice(0, 10).map(notification => {
+                const timeAgo = getTimeAgo(notification.timestamp);
+                const typeClass = `notification-${notification.type}`;
+                const readClass = notification.read ? 'opacity-50' : '';
+                
+                return `
+                    <div class="notification-item ${typeClass} ${readClass}" onclick="markAsRead(${notification.id})">
+                        <h4>${notification.message}</h4>
+                        <p>${timeAgo}</p>
+                    </div>
+                `;
+            }).join('');
+
+            if (notifications.length === 0) {
+                notificationContent.innerHTML = '<div style="text-align: center; padding: 2rem; color: #666;">알림이 없습니다</div>';
+            }
+        }
+
+        // 시간 표시 함수
+        function getTimeAgo(timestamp) {
+            const now = new Date();
+            const diff = now - timestamp;
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+
+            if (minutes < 1) return '방금 전';
+            if (minutes < 60) return `${minutes}분 전`;
+            if (hours < 24) return `${hours}시간 전`;
+            return `${days}일 전`;
+        }
+
+        // 알림 읽음 처리
+        function markAsRead(notificationId) {
+            const notification = notifications.find(n => n.id === notificationId);
+            if (notification) {
+                notification.read = true;
+                localStorage.setItem('inventoryNotifications', JSON.stringify(notifications));
+                updateNotificationDisplay();
+            }
+        }
+
+        // 알림 패널 토글
+        function toggleNotificationPanel() {
+            const panel = document.getElementById('notificationPanel');
+            panel.classList.toggle('show');
+        }
+
+        // 재고 부족 모달 표시
+        function showLowStockModal() {
+            const modal = document.getElementById('lowStockModal');
+            const content = document.getElementById('lowStockContent');
+            
+            const lowStockProducts = products.filter(p => p.stock > 0 && p.stock <= p.minStock);
+            const outOfStockProducts = products.filter(p => p.stock === 0);
+            
+            let modalContent = '';
+            
+            if (lowStockProducts.length > 0) {
+                modalContent += '<h3 style="color: #856404; margin-bottom: 1rem;">재고 부족 상품</h3>';
+                modalContent += lowStockProducts.map(product => `
+                    <div class="low-stock-item">
+                        <div class="low-stock-info">
+                            <h3>${product.name}</h3>
+                            <p>현재 재고: ${product.stock}개 | 최소 재고: ${product.minStock}개</p>
+                        </div>
+                        <div class="low-stock-actions">
+                            <button class="btn btn-small" onclick="editProduct(${product.id}); closeLowStockModal();">수정</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            if (outOfStockProducts.length > 0) {
+                modalContent += '<h3 style="color: #721c24; margin: 2rem 0 1rem 0;">품절 상품</h3>';
+                modalContent += outOfStockProducts.map(product => `
+                    <div class="low-stock-item" style="background: #f8d7da; border-color: #dc3545;">
+                        <div class="low-stock-info">
+                            <h3 style="color: #721c24;">${product.name}</h3>
+                            <p style="color: #721c24;">현재 재고: 0개 | 최소 재고: ${product.minStock}개</p>
+                        </div>
+                        <div class="low-stock-actions">
+                            <button class="btn btn-small btn-danger" onclick="editProduct(${product.id}); closeLowStockModal();">재고 추가</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            if (modalContent === '') {
+                modalContent = '<div style="text-align: center; padding: 2rem; color: #666;">재고 부족 상품이 없습니다</div>';
+            }
+            
+            content.innerHTML = modalContent;
+            modal.classList.add('show');
+        }
+
+        // 재고 부족 모달 닫기
+        function closeLowStockModal() {
+            const modal = document.getElementById('lowStockModal');
+            modal.classList.remove('show');
+        }
+
+        // 사운드 토글
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('soundEnabled', soundEnabled.toString());
+            
+            const soundToggle = document.getElementById('soundToggle');
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            soundToggle.classList.toggle('disabled', !soundEnabled);
+        }
+
+        // 알림 설정 모달 표시
+        function showNotificationSettings() {
+            const modal = document.getElementById('notificationSettingsModal');
+            
+            // 현재 설정값으로 폼 채우기
+            document.getElementById('globalThreshold').value = notificationSettings.globalThreshold;
+            document.getElementById('enableBrowserNotifications').checked = notificationSettings.enableBrowserNotifications;
+            document.getElementById('enableSoundNotifications').checked = notificationSettings.enableSoundNotifications;
+            document.getElementById('enableLowStockAlerts').checked = notificationSettings.enableLowStockAlerts;
+            document.getElementById('enableOutOfStockAlerts').checked = notificationSettings.enableOutOfStockAlerts;
+            document.getElementById('enableExpiryAlerts').checked = notificationSettings.enableExpiryAlerts;
+            
+            // 개별 상품 설정 표시
+            updateIndividualThresholds();
+            
+            modal.classList.add('show');
+        }
+
+        // 개별 상품 임계값 설정 업데이트
+        function updateIndividualThresholds() {
+            const container = document.getElementById('individualThresholds');
+            
+            if (products.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #666; padding: 2rem;">등록된 상품이 없습니다</div>';
+                return;
+            }
+            
+            container.innerHTML = products.map(product => {
+                const currentThreshold = notificationSettings.individualThresholds[product.id] || '';
+                return `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; border-bottom: 1px solid #e9ecef;">
+                        <div>
+                            <strong>${product.name}</strong>
+                            <small style="color: #666; display: block;">현재 재고: ${product.stock}개</small>
+                        </div>
+                        <input type="number" 
+                               min="0" 
+                               placeholder="전역 설정 사용" 
+                               value="${currentThreshold}"
+                               onchange="updateIndividualThreshold(${product.id}, this.value)"
+                               style="width: 120px; padding: 0.25rem; border: 1px solid #e9ecef; border-radius: 4px;">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 개별 상품 임계값 업데이트
+        function updateIndividualThreshold(productId, value) {
+            if (value === '' || value === null) {
+                delete notificationSettings.individualThresholds[productId];
+            } else {
+                notificationSettings.individualThresholds[productId] = parseInt(value);
+            }
+        }
+
+        // 알림 설정 저장
+        function saveNotificationSettings() {
+            notificationSettings.globalThreshold = parseInt(document.getElementById('globalThreshold').value) || 10;
+            notificationSettings.enableBrowserNotifications = document.getElementById('enableBrowserNotifications').checked;
+            notificationSettings.enableSoundNotifications = document.getElementById('enableSoundNotifications').checked;
+            notificationSettings.enableLowStockAlerts = document.getElementById('enableLowStockAlerts').checked;
+            notificationSettings.enableOutOfStockAlerts = document.getElementById('enableOutOfStockAlerts').checked;
+            notificationSettings.enableExpiryAlerts = document.getElementById('enableExpiryAlerts').checked;
+            
+            localStorage.setItem('notificationSettings', JSON.stringify(notificationSettings));
+            
+            // 사운드 설정 동기화
+            soundEnabled = notificationSettings.enableSoundNotifications;
+            localStorage.setItem('soundEnabled', soundEnabled.toString());
+            
+            const soundToggle = document.getElementById('soundToggle');
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            soundToggle.classList.toggle('disabled', !soundEnabled);
+            
+            closeNotificationSettings();
+            
+            // 설정 저장 알림
+            addNotification('알림 설정이 저장되었습니다', 'info');
+            
+            // 재고 상태 다시 확인
+            checkStockStatus();
+        }
+
+        // 알림 설정 모달 닫기
+        function closeNotificationSettings() {
+            const modal = document.getElementById('notificationSettingsModal');
+            modal.classList.remove('show');
+        }
+
+        // 상품별 알림 임계값 가져오기
+        function getProductThreshold(product) {
+            return notificationSettings.individualThresholds[product.id] || notificationSettings.globalThreshold;
+        }
+
+        // 사용기한 상태 확인 (입고일 기준)
+        function getExpiryStatus(product) {
+            if (!product.stockDate || !product.expiryDays || product.expiryDays === 0) return 'none';
+            
+            const today = new Date();
+            const stockDate = new Date(product.stockDate);
+            const expiryDate = new Date(stockDate.getTime() + (product.expiryDays * 24 * 60 * 60 * 1000));
+            const diffTime = expiryDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            const warningDays = product.expiryWarningDays || 7;
+            
+            if (diffDays < 0) return 'expired';
+            if (diffDays <= warningDays) return 'expiring_soon';
+            if (diffDays <= 30) return 'expiring_month';
+            return 'valid';
+        }
+
+        // 사용기한 상태 클래스 가져오기
+        function getExpiryStatusClass(product) {
+            const status = getExpiryStatus(product);
+            if (status === 'expired') return 'expiry-danger';
+            if (status === 'expiring_soon') return 'expiry-warning';
+            if (status === 'expiring_month') return 'expiry-warning';
+            if (status === 'valid') return 'expiry-normal';
+            return '';
+        }
+
+        // 사용기한 배지 클래스 가져오기
+        function getExpiryBadgeClass(product) {
+            const status = getExpiryStatus(product);
+            if (status === 'expired') return 'expiry-badge danger';
+            if (status === 'expiring_soon') return 'expiry-badge warning';
+            if (status === 'expiring_month') return 'expiry-badge warning';
+            if (status === 'valid') return 'expiry-badge normal';
+            return 'expiry-badge none';
+        }
+
+        // 사용기한 텍스트 가져오기 (입고일 기준)
+        function getExpiryText(product) {
+            if (!product.stockDate || !product.expiryDays || product.expiryDays === 0) return '없음';
+            
+            const today = new Date();
+            const stockDate = new Date(product.stockDate);
+            const expiryDate = new Date(stockDate.getTime() + (product.expiryDays * 24 * 60 * 60 * 1000));
+            const diffTime = expiryDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return `만료됨 (${Math.abs(diffDays)}일 전)`;
+            if (diffDays === 0) return '오늘 만료';
+            if (diffDays <= 7) return `${diffDays}일 후 만료`;
+            if (diffDays <= 30) return `${diffDays}일 후 만료`;
+            
+            return `${product.expiryDays}일 (${expiryDate.toLocaleDateString('ko-KR')})`;
+        }
+
+        // 입고일 텍스트 가져오기
+        function getStockDateText(product) {
+            if (!product.stockDate) return '';
+            return new Date(product.stockDate).toLocaleDateString('ko-KR');
+        }
+
+        // 재고 상태 확인 (새로운 로직)
+        function checkStockStatus() {
+            if (!notificationSettings.enableLowStockAlerts && 
+                !notificationSettings.enableOutOfStockAlerts && 
+                !notificationSettings.enableExpiryAlerts) {
+                return;
+            }
+
+            products.forEach(product => {
+                const threshold = getProductThreshold(product);
+                
+                // 재고 부족 알림
+                if (notificationSettings.enableLowStockAlerts && 
+                    product.stock > 0 && 
+                    product.stock <= threshold) {
+                    
+                    // 이미 알림을 보낸 상품인지 확인 (1시간 이내)
+                    const recentNotification = notifications.find(n => 
+                        n.product && n.product.id === product.id && 
+                        n.type === 'warning' && 
+                        (new Date() - n.timestamp) < 3600000 // 1시간 이내
+                    );
+                    
+                    if (!recentNotification) {
+                        addNotification(
+                            `${product.name} 재고 부족 (${product.stock}/${threshold}개)`, 
+                            'warning', 
+                            product
+                        );
+                    }
+                }
+                
+                // 품절 알림
+                if (notificationSettings.enableOutOfStockAlerts && 
+                    product.stock === 0) {
+                    
+                    // 이미 알림을 보낸 상품인지 확인 (1시간 이내)
+                    const recentNotification = notifications.find(n => 
+                        n.product && n.product.id === product.id && 
+                        n.type === 'danger' && 
+                        (new Date() - n.timestamp) < 3600000 // 1시간 이내
+                    );
+                    
+                    if (!recentNotification) {
+                        addNotification(
+                            `${product.name} 품절됨`, 
+                            'danger', 
+                            product
+                        );
+                    }
+                }
+
+                // 사용기한 알림 (입고일 기준)
+                if (notificationSettings.enableExpiryAlerts && product.stockDate && product.expiryDays > 0) {
+                    const expiryStatus = getExpiryStatus(product);
+                    
+                    // 만료된 상품
+                    if (expiryStatus === 'expired') {
+                        const recentNotification = notifications.find(n => 
+                            n.product && n.product.id === product.id && 
+                            n.type === 'danger' && 
+                            n.message.includes('만료됨') &&
+                            (new Date() - n.timestamp) < 3600000 // 1시간 이내
+                        );
+                        
+                        if (!recentNotification) {
+                            addNotification(
+                                `${product.name} 사용기한 만료됨`, 
+                                'danger', 
+                                product
+                            );
+                        }
+                    }
+                    // 사용기한 임박 상품
+                    else if (expiryStatus === 'expiring_soon') {
+                        const recentNotification = notifications.find(n => 
+                            n.product && n.product.id === product.id && 
+                            n.type === 'warning' && 
+                            n.message.includes('사용기한 임박') &&
+                            (new Date() - n.timestamp) < 3600000 // 1시간 이내
+                        );
+                        
+                        if (!recentNotification) {
+                            const stockDate = new Date(product.stockDate);
+                            const expiryDate = new Date(stockDate.getTime() + (product.expiryDays * 24 * 60 * 60 * 1000));
+                            const daysLeft = Math.ceil((expiryDate - new Date()) / (1000 * 60 * 60 * 24));
+                            addNotification(
+                                `${product.name} 사용기한 ${daysLeft}일 후 만료`, 
+                                'warning', 
+                                product
+                            );
+                        }
+                    }
+                }
+            });
+        }
+
+        // 샘플 데이터 추가 (처음 실행시에만)
+        if (products.length === 0) {
+            const today = new Date();
+            const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+            const nextMonth = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+            const expiredDate = new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000);
+
+            products = [
+                {
+                    id: 1,
+                    fhirId: generateUUID(),
+                    name: '아세트아미노펜 500mg',
+                    code: 'MED-0001',
+                    category: '의약품',
+                    price: 150,
+                    stock: 500,
+                    minStock: 100,
+                    description: '해열진통제',
+                    usageInfo: '1회 1정, 1일 3회',
+                    stockDate: new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    expiryDays: 1095,
+                    expiryWarningDays: 90,
+                    lastUpdated: getISODateTime()
+                },
+                {
+                    id: 2,
+                    fhirId: generateUUID(),
+                    name: '일회용 주사기 5ml',
+                    code: 'MED-0002',
+                    category: '주사기/바늘',
+                    price: 200,
+                    stock: 3,
+                    minStock: 50,
+                    description: '멸균 처리된 일회용 주사기',
+                    usageInfo: '일회용, 폐기 전용함에 버리기',
+                    stockDate: new Date(today.getTime() - 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    expiryDays: 1825,
+                    expiryWarningDays: 180,
+                    lastUpdated: getISODateTime()
+                },
+                {
+                    id: 3,
+                    fhirId: generateUUID(),
+                    name: '소독용 알코올 솜',
+                    code: 'MED-0003',
+                    category: '소독/위생용품',
+                    price: 50,
+                    stock: 0,
+                    minStock: 200,
+                    description: '70% 에탄올 함유',
+                    usageInfo: '피부 소독용',
+                    stockDate: new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    expiryDays: 730,
+                    expiryWarningDays: 60,
+                    lastUpdated: getISODateTime()
+                },
+                {
+                    id: 4,
+                    fhirId: generateUUID(),
+                    name: '혈당 측정 스트립',
+                    code: 'MED-0004',
+                    category: '검사용품',
+                    price: 1200,
+                    stock: 150,
+                    minStock: 50,
+                    description: '혈당 측정기 전용 스트립',
+                    usageInfo: '개봉 후 3개월 이내 사용',
+                    stockDate: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    expiryDays: 730,
+                    expiryWarningDays: 90,
+                    lastUpdated: getISODateTime()
+                },
+                {
+                    id: 5,
+                    fhirId: generateUUID(),
+                    name: '거즈 10x10cm',
+                    code: 'MED-0005',
+                    category: '의료소모품',
+                    price: 300,
+                    stock: 80,
+                    minStock: 30,
+                    description: '멸균 거즈',
+                    usageInfo: '상처 드레싱용',
+                    stockDate: new Date(today.getTime() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    expiryDays: 1095,
+                    expiryWarningDays: 90,
+                    lastUpdated: getISODateTime()
+                }
+            ];
+            saveProducts();
+        }
+
+        // 상품 저장
+        function saveProducts() {
+            localStorage.setItem('inventoryProducts', JSON.stringify(products));
+            updateStats();
+            displayProducts();
+            showAlerts();
+            checkStockStatus(); // 재고 상태 확인 추가
+        }
+
+        // 통계 업데이트
+        function updateStats() {
+            const totalProducts = products.length;
+            const totalValue = products.reduce((sum, product) => sum + (product.price * product.stock), 0);
+            const lowStockCount = products.filter(p => {
+                const threshold = getProductThreshold(p);
+                return p.stock > 0 && p.stock <= threshold;
+            }).length;
+            const outOfStockCount = products.filter(p => p.stock === 0).length;
+            const expiredCount = products.filter(p => getExpiryStatus(p) === 'expired').length;
+            const expiringSoonCount = products.filter(p => getExpiryStatus(p) === 'expiring_soon').length;
+
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalValue').textContent = `₩${totalValue.toLocaleString()}`;
+            document.getElementById('lowStockCount').textContent = lowStockCount;
+            document.getElementById('outOfStockCount').textContent = outOfStockCount;
+            document.getElementById('expiredCount').textContent = expiredCount;
+            document.getElementById('expiringSoonCount').textContent = expiringSoonCount;
+        }
+
+        // 알림 표시 (설정 기반 버전)
+        function showAlerts() {
+            const alertsContainer = document.getElementById('alerts');
+            alertsContainer.innerHTML = '';
+
+            // 사용자 설정에 따른 재고 부족 상품 필터링
+            const lowStockProducts = products.filter(p => {
+                const threshold = getProductThreshold(p);
+                return p.stock > 0 && p.stock <= threshold;
+            });
+            
+            const outOfStockProducts = products.filter(p => p.stock === 0);
+
+            if (notificationSettings.enableLowStockAlerts && lowStockProducts.length > 0) {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-warning';
+                alert.innerHTML = `
+                    <strong>재고 부족 알림:</strong> ${lowStockProducts.map(p => {
+                        const threshold = getProductThreshold(p);
+                        return `${p.name} (${p.stock}/${threshold}개)`;
+                    }).join(', ')} 상품의 재고가 부족합니다.
+                    <button class="btn btn-small" style="margin-left: 1rem;" onclick="showLowStockModal()">상세 보기</button>
+                `;
+                alertsContainer.appendChild(alert);
+            }
+
+            if (notificationSettings.enableOutOfStockAlerts && outOfStockProducts.length > 0) {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-danger';
+                alert.innerHTML = `
+                    <strong>품절 알림:</strong> ${outOfStockProducts.map(p => p.name).join(', ')} 상품이 품절되었습니다.
+                    <button class="btn btn-small btn-danger" style="margin-left: 1rem;" onclick="showLowStockModal()">상세 보기</button>
+                `;
+                alertsContainer.appendChild(alert);
+            }
+        }
+
+        // 상품 표시
+        function displayProducts() {
+            const tbody = document.getElementById('productTableBody');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const stockFilter = document.getElementById('stockFilter').value;
+            const expiryFilter = document.getElementById('expiryFilter').value;
+
+            let filteredProducts = products.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm) || 
+                                    product.code.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || product.category === categoryFilter;
+                const matchesStock = !stockFilter || getStockStatus(product) === stockFilter;
+                const matchesExpiry = !expiryFilter || getExpiryStatus(product) === expiryFilter;
+
+                return matchesSearch && matchesCategory && matchesStock && matchesExpiry;
+            });
+
+            tbody.innerHTML = filteredProducts.map(product => {
+                const stockStatus = getStockStatus(product);
+                const statusClass = getStockStatusClass(product);
+                const expiryClass = getExpiryStatusClass(product);
+                
+                return `
+                    <tr class="${statusClass} ${expiryClass}" data-product-id="${product.id}">
+                        <td class="editable-cell" data-field="name" ondblclick="editCell(${product.id}, 'name', 'text')">${product.name}</td>
+                        <td class="editable-cell" data-field="code" ondblclick="editCell(${product.id}, 'code', 'text')">${product.code}</td>
+                        <td class="editable-cell" data-field="category" ondblclick="editCell(${product.id}, 'category', 'select')">${product.category}</td>
+                        <td class="editable-cell" data-field="price" ondblclick="editCell(${product.id}, 'price', 'number')">₩${product.price.toLocaleString()}</td>
+                        <td class="editable-cell" data-field="stock" ondblclick="editCell(${product.id}, 'stock', 'number')">${product.stock}</td>
+                        <td class="editable-cell" data-field="stockDate" ondblclick="editCell(${product.id}, 'stockDate', 'date')">${getStockDateText(product)}</td>
+                        <td><span class="${getExpiryBadgeClass(product)}">${getExpiryText(product)}</span></td>
+                        <td class="editable-cell" data-field="usageInfo" ondblclick="editCell(${product.id}, 'usageInfo', 'text')">${product.usageInfo || ''}</td>
+                        <td><span class="stock-badge ${getStockBadgeClass(product)}">${getStockStatusText(product)}</span></td>
+                        <td class="editable-cell" data-field="description" ondblclick="editCell(${product.id}, 'description', 'text')">${product.description || ''}</td>
+                        <td>
+                            <button class="inline-btn delete" onclick="deleteProduct(${product.id})" title="삭제">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            // 총액 계산
+            const totalPrice = filteredProducts.reduce((sum, p) => sum + (p.price * p.stock), 0);
+            const totalStock = filteredProducts.reduce((sum, p) => sum + p.stock, 0);
+            
+            document.getElementById('totalPrice').textContent = '₩' + totalPrice.toLocaleString();
+            document.getElementById('totalStock').textContent = totalStock.toLocaleString();
+        }
+
+        // 재고 상태 확인
+        function getStockStatus(product) {
+            if (product.stock === 0) return 'out';
+            if (product.stock <= product.minStock) return 'low';
+            return 'normal';
+        }
+
+        function getStockStatusClass(product) {
+            const status = getStockStatus(product);
+            if (status === 'out') return 'out-of-stock';
+            if (status === 'low') return 'low-stock';
+            return '';
+        }
+
+        function getStockBadgeClass(product) {
+            const status = getStockStatus(product);
+            if (status === 'out') return 'stock-out';
+            if (status === 'low') return 'stock-low';
+            return 'stock-normal';
+        }
+
+        function getStockStatusText(product) {
+            const status = getStockStatus(product);
+            if (status === 'out') return '품절';
+            if (status === 'low') return '부족';
+            return '정상';
+        }
+
+        // 상품 추가/수정
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = {
+                name: document.getElementById('productName').value,
+                code: document.getElementById('productCode').value,
+                category: document.getElementById('productCategory').value,
+                price: parseInt(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value),
+                minStock: parseInt(document.getElementById('minStock').value),
+                description: document.getElementById('productDescription').value,
+                usageInfo: document.getElementById('productUsageInfo').value || '',
+                stockDate: document.getElementById('stockDate').value || null,
+                expiryDays: parseInt(document.getElementById('expiryDays').value) || 0,
+                expiryWarningDays: parseInt(document.getElementById('expiryWarningDays').value) || 7
+            };
+
+            if (editingProductId) {
+                // 수정
+                const productIndex = products.findIndex(p => p.id === editingProductId);
+                if (productIndex !== -1) {
+                    const oldProduct = products[productIndex];
+                    products[productIndex] = { 
+                        ...formData, 
+                        id: editingProductId,
+                        fhirId: oldProduct.fhirId || generateUUID(),
+                        lastUpdated: getISODateTime()
+                    };
+                    
+                    // 재고 변화 알림
+                    if (oldProduct.stock !== formData.stock) {
+                        const stockChange = formData.stock - oldProduct.stock;
+                        const changeText = stockChange > 0 ? `+${stockChange}개` : `${stockChange}개`;
+                        addNotification(`${formData.name} 재고 ${changeText} 변경됨`, 'info', products[productIndex]);
+                    }
+                }
+                editingProductId = null;
+                document.getElementById('submitBtn').style.display = 'inline-block';
+                document.getElementById('updateBtn').style.display = 'none';
+                document.getElementById('cancelBtn').style.display = 'none';
+            } else {
+                // 추가
+                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                const newProduct = { 
+                    ...formData, 
+                    id: newId,
+                    fhirId: generateUUID(),
+                    lastUpdated: getISODateTime()
+                };
+                
+                // FHIR 검증
+                const fhirResource = createFHIRMedication(newProduct);
+                const validation = validateFHIRMedication(fhirResource);
+                
+                if (!validation.isValid) {
+                    console.warn('FHIR Validation Warnings:', validation.errors);
+                }
+                
+                products.push(newProduct);
+                
+                // 새 상품 추가 알림
+                addNotification(`새 물품 "${formData.name}" 추가됨`, 'info', newProduct);
+            }
+
+            saveProducts();
+            document.getElementById('productForm').reset();
+            // 기본값 설정
+            document.getElementById('stockDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('expiryDays').value = 0;
+            document.getElementById('expiryWarningDays').value = 7;
+        });
+
+        // 상품 수정
+        // 상품명 클릭으로 편집 함수
+        function editProductFromTable(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            // 재고관리 탭으로 전환
+            showTab('inventory');
+            
+            // 폼 데이터 채우기
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productCode').value = product.code;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('minStock').value = product.minStock;
+            document.getElementById('productDescription').value = product.description || '';
+            document.getElementById('productUsageInfo').value = product.usageInfo || '';
+            document.getElementById('stockDate').value = product.stockDate || '';
+            document.getElementById('expiryDays').value = product.expiryDays || 0;
+            document.getElementById('expiryWarningDays').value = product.expiryWarningDays || 7;
+            
+            editingProductId = id;
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('updateBtn').style.display = 'inline-block';
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+            
+            // 폼으로 스크롤
+            setTimeout(() => {
+                document.getElementById('productForm').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        // 상품 편집 함수 (기존)
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productCode').value = product.code;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('minStock').value = product.minStock;
+            document.getElementById('productDescription').value = product.description || '';
+            document.getElementById('productUsageInfo').value = product.usageInfo || '';
+            document.getElementById('stockDate').value = product.stockDate || '';
+            document.getElementById('expiryDays').value = product.expiryDays || 0;
+            document.getElementById('expiryWarningDays').value = product.expiryWarningDays || 7;
+
+            editingProductId = id;
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('updateBtn').style.display = 'inline-block';
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+        }
+
+        // 상품 삭제
+        function deleteProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (confirm('정말로 이 상품을 삭제하시겠습니까?')) {
+                products = products.filter(p => p.id !== id);
+                
+                // 삭제 알림
+                if (product) {
+                    addNotification(`상품 "${product.name}" 삭제됨`, 'warning', product);
+                }
+                
+                saveProducts();
+            }
+        }
+
+        // 취소
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            editingProductId = null;
+            document.getElementById('productForm').reset();
+            // 기본값 설정
+            document.getElementById('stockDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('expiryDays').value = 0;
+            document.getElementById('expiryWarningDays').value = 7;
+            
+            document.getElementById('submitBtn').style.display = 'inline-block';
+            document.getElementById('updateBtn').style.display = 'none';
+            document.getElementById('cancelBtn').style.display = 'none';
+        });
+
+        // 수정 버튼 클릭
+        document.getElementById('updateBtn').addEventListener('click', function() {
+            document.getElementById('productForm').dispatchEvent(new Event('submit'));
+        });
+
+        // 필터 초기화
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('stockFilter').value = '';
+            document.getElementById('expiryFilter').value = '';
+            displayProducts();
+        }
+
+        // 로그인 관련 함수들
+        function showLoginForm() {
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('register-screen').style.display = 'none';
+            document.getElementById('forgot-screen').style.display = 'none';
+        }
+
+        function showRegisterForm() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('register-screen').style.display = 'flex';
+            document.getElementById('forgot-screen').style.display = 'none';
+        }
+
+        function showForgotPassword() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('register-screen').style.display = 'none';
+            document.getElementById('forgot-screen').style.display = 'flex';
+        }
+
+        function resetSystem() {
+            if (confirm('⚠️ 모든 데이터가 삭제됩니다.\n\n새로운 관리자 계정이 생성됩니다:\n- 사용자명: admin\n- 비밀번호: admin123\n\n계속하시겠습니까?')) {
+                localStorage.clear();
+                alert('✅ 시스템이 초기화되었습니다.\n페이지를 새로고침합니다.');
+                location.reload();
+            }
+        }
+
+        async function login(username, password) {
+            const hashedPassword = await hash(password);
+            const user = users.find(u => u.username === username && u.password === hashedPassword);
+            if (user) {
+                currentUser = user;
+                currentUser.lastLogin = new Date().toISOString();
+                
+                // users 배열에서도 업데이트
+                const userIndex = users.findIndex(u => u.id === user.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                }
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // 세션 시작
+                startSession();
+                
+                // 메인 앱 표시
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                
+                // 프로필 정보 업데이트
+                updateProfileDisplay();
+                
+                return true;
+            }
+            return false;
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            
+            // 세션 정리
+            if (sessionTimeout) {
+                clearTimeout(sessionTimeout);
+                sessionTimeout = null;
+            }
+            
+            // 로그인 화면 표시
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            showLoginForm();
+        }
+
+        function startSession() {
+            // 30분 후 자동 로그아웃
+            if (sessionTimeout) {
+                clearTimeout(sessionTimeout);
+            }
+            
+            sessionTimeout = setTimeout(() => {
+                showSessionWarning();
+            }, 25 * 60 * 1000); // 25분 후 경고
+        }
+
+        function showSessionWarning() {
+            const warning = document.createElement('div');
+            warning.className = 'session-warning show';
+            warning.innerHTML = `
+                <strong>세션 만료 경고</strong><br>
+                5분 후 자동 로그아웃됩니다.<br>
+                <button class="btn btn-sm" onclick="extendSession()" style="margin-top: 0.5rem;">세션 연장</button>
+            `;
+            document.body.appendChild(warning);
+            
+            // 5분 후 자동 로그아웃
+            setTimeout(() => {
+                if (warning.parentNode) {
+                    warning.parentNode.removeChild(warning);
+                }
+                logout();
+            }, 5 * 60 * 1000);
+        }
+
+        function extendSession() {
+            const warning = document.querySelector('.session-warning');
+            if (warning) {
+                warning.remove();
+            }
+            startSession();
+        }
+
+        // 프로필 이미지 업로드
+        function handleProfileImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            if (!file.type.startsWith('image/')) {
+                alert('이미지 파일만 업로드 가능합니다.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                
+                // 사용자 정보에 이미지 저장
+                if (currentUser) {
+                    currentUser.profileImage = imageData;
+                    const userIndex = users.findIndex(u => u.id === currentUser.id);
+                    if (userIndex !== -1) {
+                        users[userIndex].profileImage = imageData;
+                    }
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    localStorage.setItem('users', JSON.stringify(users));
+                    
+                    updateProfileDisplay();
+                    addNotification('프로필 이미지가 변경되었습니다', 'info');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateProfileDisplay() {
+            if (currentUser) {
+                document.getElementById('profileName').textContent = currentUser.name;
+                document.getElementById('profileEmail').textContent = currentUser.email;
+                
+                // 프로필 이미지 표시
+                const avatarContainer = document.getElementById('profileAvatarContainer');
+                const avatarLarge = document.getElementById('profileAvatarLarge');
+                
+                if (currentUser.profileImage) {
+                    avatarContainer.innerHTML = `<img src="${currentUser.profileImage}" alt="프로필">`;
+                    avatarLarge.innerHTML = `<img src="${currentUser.profileImage}" alt="프로필">`;
+                } else {
+                    const initial = currentUser.name.charAt(0).toUpperCase();
+                    avatarContainer.innerHTML = `<div class="profile-avatar-placeholder"><span>${initial}</span></div>`;
+                    avatarLarge.innerHTML = `<span>${initial}</span>`;
+                }
+                
+                document.getElementById('currentUser').textContent = currentUser.name;
+                
+                // 프로필 편집 폼 업데이트
+                document.getElementById('editName').value = currentUser.name;
+                document.getElementById('editEmail').value = currentUser.email;
+                document.getElementById('editCompany').value = currentUser.company || '';
+                document.getElementById('editPhone').value = currentUser.phone || '';
+                
+                // 계정 통계 업데이트
+                document.getElementById('joinDate').textContent = new Date(currentUser.joinDate).toLocaleDateString('ko-KR');
+                document.getElementById('lastLogin').textContent = currentUser.lastLogin ? 
+                    new Date(currentUser.lastLogin).toLocaleString('ko-KR') : '첫 로그인';
+                document.getElementById('managedProducts').textContent = products.length;
+                document.getElementById('totalNotifications').textContent = notifications.length;
+            }
+        }
+
+        function updateProfile() {
+            if (!currentUser) return;
+            
+            const name = document.getElementById('editName').value;
+            const email = document.getElementById('editEmail').value;
+            const company = document.getElementById('editCompany').value;
+            const phone = document.getElementById('editPhone').value;
+            
+            if (!name || !email) {
+                alert('이름과 이메일은 필수입니다.');
+                return;
+            }
+            
+            // 사용자 정보 업데이트
+            currentUser.name = name;
+            currentUser.email = email;
+            currentUser.company = company;
+            currentUser.phone = phone;
+            
+            // users 배열에서도 업데이트
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+            }
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            updateProfileDisplay();
+            addNotification('프로필이 성공적으로 업데이트되었습니다', 'info');
+        }
+
+        async function changePassword() {
+            if (!currentUser) return;
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            const currentPasswordHash = await hash(currentPassword);
+            if (currentPasswordHash !== currentUser.password) {
+                alert('현재 비밀번호가 올바르지 않습니다.');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                alert('새 비밀번호는 6자 이상이어야 합니다.');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('새 비밀번호와 확인 비밀번호가 일치하지 않습니다.');
+                return;
+            }
+            
+            const newPasswordHash = await hash(newPassword);
+            currentUser.password = newPasswordHash;
+            
+            // users 배열에서도 업데이트
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+            }
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // 폼 초기화
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            
+            addNotification('비밀번호가 성공적으로 변경되었습니다', 'info');
+        }
+
+        // 탭 전환 함수 (사이드바용)
+        function showTab(tabName) {
+            // 모든 탭 콘텐츠 숨기기
+            const allTabs = document.querySelectorAll('.tab-content');
+            allTabs.forEach(tab => tab.classList.remove('active'));
+            
+            // 모든 네비게이션 아이템 비활성화
+            const allNavItems = document.querySelectorAll('.nav-item');
+            allNavItems.forEach(item => item.classList.remove('active'));
+            
+            // 선택된 탭 활성화
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+            
+            // 특정 탭의 통계 업데이트
+            if (tabName === 'home') {
+                updateHomeStats();
+            } else if (tabName === 'profile') {
+                updateProfileDisplay();
+            } else if (tabName === 'messenger') {
+                displayUserList();
+                updateMessageBadge();
+            }
+        }
+
+        // 홈 탭 통계 업데이트
+        function updateHomeStats() {
+            document.getElementById('homeTotalProducts').textContent = products.length;
+        }
+
+        // 빠른 상품 추가 표시/숨기기
+        function addQuickProduct() {
+            const section = document.getElementById('quickAddSection');
+            section.classList.toggle('show');
+            if (section.classList.contains('show')) {
+                document.getElementById('quickProductName').focus();
+            }
+        }
+
+        function hideQuickAdd() {
+            document.getElementById('quickAddSection').classList.remove('show');
+            // 폼 초기화
+            document.getElementById('quickProductName').value = '';
+            document.getElementById('quickProductPrice').value = '';
+            document.getElementById('quickProductStock').value = '';
+            document.getElementById('quickProductCategory').value = '전자제품';
+            document.getElementById('quickStockDate').value = '';
+            document.getElementById('quickExpiryDays').value = '';
+        }
+
+        // 빠른 상품 추가 실행
+        function addQuickProduct() {
+            const name = document.getElementById('quickProductName').value;
+            const price = parseInt(document.getElementById('quickProductPrice').value);
+            const stock = parseInt(document.getElementById('quickProductStock').value);
+            const category = document.getElementById('quickProductCategory').value;
+            const stockDate = document.getElementById('quickStockDate').value;
+            const expiryDays = parseInt(document.getElementById('quickExpiryDays').value) || 0;
+
+            if (!name || !price || stock < 0) {
+                alert('상품명, 가격, 재고를 올바르게 입력해주세요.');
+                return;
+            }
+
+            const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            const newProduct = {
+                id: newId,
+                name: name,
+                code: `QC-${newId.toString().padStart(3, '0')}`,
+                category: category,
+                price: price,
+                stock: stock,
+                minStock: 5,
+                description: '',
+                stockDate: stockDate || new Date().toISOString().split('T')[0],
+                expiryDays: expiryDays,
+                expiryWarningDays: 7
+            };
+
+            products.push(newProduct);
+            saveProducts();
+            hideQuickAdd();
+            addNotification(`새 상품 "${name}" 추가됨`, 'info', newProduct);
+        }
+
+        // 엑셀 형태 셀 편집 기능
+        let editingCell = null;
+
+        function editCell(productId, field, type) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const row = document.querySelector(`tr[data-product-id="${productId}"]`);
+            const cell = row.querySelector(`td[data-field="${field}"]`);
+            
+            // 이미 편집 중인 셀이 있으면 저장
+            if (editingCell && editingCell !== cell) {
+                saveCell();
+            }
+
+            const currentValue = product[field];
+            cell.classList.add('editing');
+            editingCell = { cell, productId, field, originalValue: currentValue };
+
+            let inputHTML = '';
+            if (type === 'select') {
+                const categories = ['의약품', '의료소모품', '주사기/바늘', '검사용품', '소독/위생용품', '기타'];
+                inputHTML = `<select onblur="saveCell()" onkeydown="handleCellKeydown(event)">
+                    ${categories.map(cat => `<option value="${cat}" ${cat === currentValue ? 'selected' : ''}>${cat}</option>`).join('')}
+                </select>`;
+            } else if (type === 'date') {
+                inputHTML = `<input type="date" value="${currentValue || ''}" onblur="saveCell()" onkeydown="handleCellKeydown(event)" />`;
+            } else if (type === 'number') {
+                const numValue = field === 'price' ? currentValue : currentValue;
+                inputHTML = `<input type="number" value="${numValue}" onblur="saveCell()" onkeydown="handleCellKeydown(event)" />`;
+            } else {
+                inputHTML = `<input type="text" value="${currentValue || ''}" onblur="saveCell()" onkeydown="handleCellKeydown(event)" />`;
+            }
+
+            cell.innerHTML = inputHTML;
+            cell.querySelector('input, select').focus();
+        }
+
+        function saveCell() {
+            if (!editingCell) return;
+
+            const { cell, productId, field, originalValue } = editingCell;
+            const input = cell.querySelector('input, select');
+            if (!input) {
+                editingCell = null;
+                return;
+            }
+
+            const newValue = input.type === 'number' ? parseFloat(input.value) : input.value;
+            
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                product[field] = newValue;
+                product.lastUpdated = getISODateTime();
+                
+                // FHIR 검증
+                const fhirResource = createFHIRMedication(product);
+                const validation = validateFHIRMedication(fhirResource);
+                if (!validation.isValid) {
+                    console.warn('FHIR Validation Warnings:', validation.errors);
+                }
+                
+                saveProducts();
+            }
+
+            cell.classList.remove('editing');
+            
+            // 셀 내용 복원
+            if (field === 'price') {
+                cell.textContent = `₩${newValue.toLocaleString()}`;
+            } else if (field === 'stockDate') {
+                cell.textContent = newValue ? new Date(newValue).toLocaleDateString('ko-KR') : '';
+            } else {
+                cell.textContent = newValue || '';
+            }
+
+            editingCell = null;
+        }
+
+        function handleCellKeydown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                saveCell();
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                cancelCellEdit();
+            }
+        }
+
+        function cancelCellEdit() {
+            if (!editingCell) return;
+
+            const { cell, originalValue, field } = editingCell;
+            cell.classList.remove('editing');
+            
+            // 원래 값 복원
+            if (field === 'price') {
+                cell.textContent = `₩${originalValue.toLocaleString()}`;
+            } else if (field === 'stockDate') {
+                cell.textContent = originalValue ? new Date(originalValue).toLocaleDateString('ko-KR') : '';
+            } else {
+                cell.textContent = originalValue || '';
+            }
+
+            editingCell = null;
+        }
+
+        // 새 상품 행 추가 (FHIR 형식)
+        function addNewProductRow() {
+            const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            
+            const newProduct = {
+                id: newId,
+                fhirId: generateUUID(),
+                name: '새 물품',
+                code: `MED-${newId.toString().padStart(4, '0')}`,
+                category: '의약품',
+                price: 0,
+                stock: 0,
+                minStock: 5,
+                description: '',
+                usageInfo: '',
+                stockDate: getISODate(),
+                expiryDays: 0,
+                expiryWarningDays: 7,
+                lastUpdated: getISODateTime()
+            };
+
+            // FHIR 검증
+            const fhirResource = createFHIRMedication(newProduct);
+            const validation = validateFHIRMedication(fhirResource);
+            
+            if (!validation.isValid) {
+                console.error('FHIR Validation Errors:', validation.errors);
+            }
+
+            products.push(newProduct);
+            saveProducts();
+            addNotification(`새 물품이 추가되었습니다. 정보를 입력해주세요.`, 'info');
+        }
+
+        // 모든 변경사항 저장
+        function saveAllChanges() {
+            if (editingCell) {
+                saveCell();
+            }
+            addNotification('모든 변경사항이 저장되었습니다', 'info');
+        }
+
+        // 인라인 재고 편집 (기존 함수 유지)
+        function editStock(productId) {
+            editCell(productId, 'stock', 'number');
+        }
+
+        function saveStock(productId) {
+            const newStock = parseInt(document.getElementById(`stock-input-${productId}`).value);
+            const product = products.find(p => p.id === productId);
+            
+            if (isNaN(newStock) || newStock < 0) {
+                alert('올바른 재고 수량을 입력해주세요.');
+                return;
+            }
+
+            const oldStock = product.stock;
+            product.stock = newStock;
+            
+            saveProducts();
+            
+            // 재고 변화 알림
+            if (oldStock !== newStock) {
+                const change = newStock - oldStock;
+                const changeText = change > 0 ? `+${change}개` : `${change}개`;
+                addNotification(`${product.name} 재고 ${changeText} 변경됨`, 'info', product);
+            }
+        }
+
+        function cancelStockEdit(productId) {
+            document.getElementById(`stock-${productId}`).style.display = 'flex';
+            document.getElementById(`stock-edit-${productId}`).style.display = 'none';
+        }
+
+        // 인라인 설명 편집
+        function editDescription(productId) {
+            document.getElementById(`desc-${productId}`).style.display = 'none';
+            document.getElementById(`desc-edit-${productId}`).style.display = 'flex';
+            document.getElementById(`desc-input-${productId}`).focus();
+        }
+
+        function saveDescription(productId) {
+            const newDescription = document.getElementById(`desc-input-${productId}`).value;
+            const product = products.find(p => p.id === productId);
+            
+            product.description = newDescription;
+            saveProducts();
+            addNotification(`${product.name} 설명 수정됨`, 'info', product);
+        }
+
+        function cancelDescriptionEdit(productId) {
+            document.getElementById(`desc-${productId}`).style.display = 'flex';
+            document.getElementById(`desc-edit-${productId}`).style.display = 'none';
+        }
+
+        // 데이터 내보내기/가져오기 (FHIR 형식 지원)
+        function exportData() {
+            const data = {
+                products: products,
+                notifications: notifications,
+                settings: notificationSettings,
+                exportDate: getISODateTime()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hospital-data-${getISODate()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            addNotification('데이터가 성공적으로 내보내졌습니다', 'info');
+        }
+
+        // FHIR Bundle 형식으로 내보내기
+        function exportFHIRBundle() {
+            const bundle = {
+                resourceType: "Bundle",
+                id: generateUUID(),
+                type: "collection",
+                timestamp: getISODateTime(),
+                entry: products.map(product => ({
+                    fullUrl: `http://hospital.local/Medication/${product.fhirId || generateUUID()}`,
+                    resource: createFHIRMedication(product)
+                }))
+            };
+            
+            const blob = new Blob([JSON.stringify(bundle, null, 2)], {type: 'application/fhir+json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fhir-medications-${getISODate()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            addNotification('FHIR Bundle이 성공적으로 내보내졌습니다', 'info');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.products) {
+                            products = data.products;
+                            localStorage.setItem('inventoryProducts', JSON.stringify(products));
+                        }
+                        if (data.notifications) {
+                            notifications = data.notifications;
+                            localStorage.setItem('inventoryNotifications', JSON.stringify(notifications));
+                        }
+                        if (data.settings) {
+                            notificationSettings = data.settings;
+                            localStorage.setItem('notificationSettings', JSON.stringify(notificationSettings));
+                        }
+                        
+                        saveProducts();
+                        addNotification('데이터가 성공적으로 가져와졌습니다', 'info');
+                    } catch (error) {
+                        alert('파일 형식이 올바르지 않습니다.');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // 로그인 폼 이벤트 리스너
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+            
+            const loginSuccess = await login(username, password);
+            if (loginSuccess) {
+                if (rememberMe) {
+                    localStorage.setItem('rememberUser', JSON.stringify({username, rememberMe}));
+                } else {
+                    localStorage.removeItem('rememberUser');
+                }
+                
+                addNotification(`환영합니다, ${currentUser.name}님!`, 'info');
+            } else {
+                showErrorMessage('사용자명 또는 비밀번호가 올바르지 않습니다.');
+            }
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regPasswordConfirm').value;
+            const company = document.getElementById('regCompany').value;
+            
+            if (password !== confirmPassword) {
+                showErrorMessage('비밀번호가 일치하지 않습니다.');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showErrorMessage('비밀번호는 최소 6자 이상이어야 합니다.');
+                return;
+            }
+            
+            if (users.find(u => u.username === username)) {
+                showErrorMessage('이미 존재하는 사용자명입니다.');
+                return;
+            }
+            
+            if (users.find(u => u.email === email)) {
+                showErrorMessage('이미 존재하는 이메일입니다.');
+                return;
+            }
+            
+            const hashedPassword = await hash(password);
+            const newUser = {
+                id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+                username: username,
+                email: email,
+                password: hashedPassword,
+                name: username,
+                company: company,
+                phone: '',
+                joinDate: new Date().toISOString(),
+                lastLogin: null,
+                isAdmin: false
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            showSuccessMessage('회원가입이 완료되었습니다. 로그인해주세요.');
+            showLoginForm();
+        });
+
+        document.getElementById('forgotForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            
+            if (users.find(u => u.email === email)) {
+                showSuccessMessage('비밀번호 재설정 링크가 이메일로 전송되었습니다.');
+                showLoginForm();
+            } else {
+                showErrorMessage('등록되지 않은 이메일입니다.');
+            }
+        });
+
+        function showErrorMessage(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            
+            const form = document.querySelector('.login-form');
+            const existingError = form.querySelector('.error-message');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            form.insertBefore(errorDiv, form.firstChild);
+            
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+
+        function showSuccessMessage(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+            
+            const form = document.querySelector('.login-form');
+            const existingSuccess = form.querySelector('.success-message');
+            if (existingSuccess) {
+                existingSuccess.remove();
+            }
+            
+            form.insertBefore(successDiv, form.firstChild);
+            
+            setTimeout(() => {
+                if (successDiv.parentNode) {
+                    successDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // 메신저 관련 함수들
+        
+        // 사용자 목록 표시
+        function displayUserList() {
+            const userListEl = document.getElementById('userList');
+            if (!userListEl) return;
+            
+            const otherUsers = users.filter(u => u.id !== currentUser.id);
+            
+            document.getElementById('onlineUsers').textContent = `${otherUsers.length + 1}명 접속`;
+            
+            userListEl.innerHTML = otherUsers.map(user => {
+                const unreadCount = messages.filter(m => m.from === user.id && m.to === currentUser.id && !m.read).length;
+                
+                return `
+                    <div class="user-item ${selectedChatUser?.id === user.id ? 'active' : ''}" onclick="selectChatUser(${user.id})">
+                        <div class="user-item-avatar">
+                            ${user.profileImage ? `<img src="${user.profileImage}" alt="${user.name}">` : user.name.charAt(0).toUpperCase()}
+                            <div class="online-indicator"></div>
+                        </div>
+                        <div class="user-item-info">
+                            <div class="user-item-name">${user.name}</div>
+                            <div class="user-item-status">${user.company || '병원 직원'}</div>
+                        </div>
+                        ${unreadCount > 0 ? `<span class="message-badge">${unreadCount}</span>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 대화 상대 선택
+        function selectChatUser(userId) {
+            selectedChatUser = users.find(u => u.id === userId);
+            if (!selectedChatUser) return;
+            
+            // 읽음 처리
+            messages.forEach(m => {
+                if (m.from === userId && m.to === currentUser.id) {
+                    m.read = true;
+                }
+            });
+            saveMessages();
+            
+            displayUserList();
+            displayChatMessages();
+            
+            document.getElementById('chatHeader').innerHTML = `
+                <div class="chat-user-info">
+                    <div class="user-item-avatar" style="width: 40px; height: 40px;">
+                        ${selectedChatUser.profileImage ? `<img src="${selectedChatUser.profileImage}" alt="${selectedChatUser.name}">` : selectedChatUser.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">${selectedChatUser.name}</div>
+                        <div style="font-size: 0.8rem; color: #868e96;">온라인</div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('chatInputArea').style.display = 'flex';
+        }
+
+        // 메시지 표시
+        function displayChatMessages() {
+            const chatMessagesEl = document.getElementById('chatMessages');
+            if (!selectedChatUser) return;
+            
+            const conversation = messages.filter(m => 
+                (m.from === currentUser.id && m.to === selectedChatUser.id) ||
+                (m.from === selectedChatUser.id && m.to === currentUser.id)
+            ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            chatMessagesEl.innerHTML = conversation.map(msg => {
+                const isMe = msg.from === currentUser.id;
+                const sender = isMe ? currentUser : selectedChatUser;
+                
+                return `
+                    <div class="message-item ${isMe ? 'me' : ''}">
+                        <div class="message-avatar">
+                            ${sender.profileImage ? `<img src="${sender.profileImage}" alt="${sender.name}">` : sender.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                ${msg.text}
+                                ${msg.image ? `<br><img src="${msg.image}" class="message-image" onclick="window.open(this.src)">` : ''}
+                            </div>
+                            <div class="message-time">${new Date(msg.timestamp).toLocaleString('ko-KR')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        }
+
+        // 메시지 전송
+        function sendMessage() {
+            if (!selectedChatUser) return;
+            
+            const messageText = document.getElementById('messageInput').value.trim();
+            if (!messageText) return;
+            
+            const newMessage = {
+                id: generateUUID(),
+                from: currentUser.id,
+                to: selectedChatUser.id,
+                text: messageText,
+                timestamp: getISODateTime(),
+                read: false
+            };
+            
+            messages.push(newMessage);
+            saveMessages();
+            
+            document.getElementById('messageInput').value = '';
+            displayChatMessages();
+        }
+
+        // 엔터키로 메시지 전송
+        function handleMessageKeypress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // 이미지 첨부
+        function handleMessageFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file || !selectedChatUser) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newMessage = {
+                    id: generateUUID(),
+                    from: currentUser.id,
+                    to: selectedChatUser.id,
+                    text: '사진을 보냈습니다',
+                    image: e.target.result,
+                    timestamp: getISODateTime(),
+                    read: false
+                };
+                
+                messages.push(newMessage);
+                saveMessages();
+                displayChatMessages();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 메시지 저장
+        function saveMessages() {
+            localStorage.setItem('hospitalMessages', JSON.stringify(messages));
+            updateMessageBadge();
+        }
+
+        // 메시지 배지 업데이트
+        function updateMessageBadge() {
+            const unreadCount = messages.filter(m => m.to === currentUser.id && !m.read).length;
+            const badge = document.getElementById('messageBadge');
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+        }
+
+        // 검색 및 필터 이벤트
+        document.getElementById('searchInput').addEventListener('input', displayProducts);
+        document.getElementById('categoryFilter').addEventListener('change', displayProducts);
+        document.getElementById('stockFilter').addEventListener('change', displayProducts);
+        document.getElementById('expiryFilter').addEventListener('change', displayProducts);
+
+
+        // 초기화
+        if (currentUser) {
+            // 이미 로그인된 사용자
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            updateProfileDisplay();
+            startSession();
+        } else {
+            // 로그인 필요
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+            
+            // 기억된 사용자 정보 복원
+            const rememberedUser = JSON.parse(localStorage.getItem('rememberUser'));
+            if (rememberedUser && rememberedUser.rememberMe) {
+                document.getElementById('username').value = rememberedUser.username;
+                document.getElementById('rememberMe').checked = true;
+            }
+        }
+        
+        // 상품 폼 기본값 설정
+        document.getElementById('stockDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('expiryDays').value = 0;
+        document.getElementById('expiryWarningDays').value = 7;
+        
+        updateStats();
+        displayProducts();
+        showAlerts();
+        updateNotificationDisplay();
+        updateHomeStats();
+        updateMessageBadge();
+        
+        // 사운드 토글 상태 설정
+        const soundToggle = document.getElementById('soundToggle');
+        soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        soundToggle.classList.toggle('disabled', !soundEnabled);
+        
+        // 알림 설정에 따른 사운드 설정 동기화
+        soundEnabled = notificationSettings.enableSoundNotifications;
+        localStorage.setItem('soundEnabled', soundEnabled.toString());
+        soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+        soundToggle.classList.toggle('disabled', !soundEnabled);
+    </script>
+</body>
+</html>
